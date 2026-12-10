@@ -1,0 +1,6 @@
+{
+  "name": "MultiAxis CAM Studio",
+  "description": "Advanced multi-axis CAD software with real-time CNC toolpath simulation and verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
