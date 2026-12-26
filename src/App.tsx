@@ -127,7 +127,6 @@ export default function App() {
               <Grid 
                 key="xy"
                 infiniteGrid 
-                plane="xy"
                 cellSize={gridSettings.cellSize} 
                 cellThickness={0.4} 
                 sectionSize={10}
@@ -142,7 +141,6 @@ export default function App() {
               <Grid 
                 key="xz"
                 infiniteGrid 
-                plane="xz"
                 cellSize={gridSettings.cellSize} 
                 cellThickness={0.4} 
                 sectionSize={10}
@@ -157,7 +155,6 @@ export default function App() {
               <Grid 
                 key="yz"
                 infiniteGrid 
-                plane="yz"
                 cellSize={gridSettings.cellSize} 
                 cellThickness={0.4} 
                 sectionSize={10}
