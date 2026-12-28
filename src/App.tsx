@@ -53,6 +53,62 @@ export default function App() {
     cellColor: '#70d6ff',
     showAxes: true
   });
+  type ShapeItem = {
+    id: string;
+    kind: 'box' | 'cylinder';
+    position: [number, number, number];
+    scale: [number, number, number];
+    color: string;
+  };
+  const [shapes, setShapes] = useState<ShapeItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  const handleModelingTool = (toolName: string) => {
+    if (toolName === 'Box' || toolName === 'Cylinder') {
+      const idx = shapes.length;
+      const offset = (idx % 5) * 1.6 - 3.2;
+      const newItem: ShapeItem = {
+        id: `${toolName.toLowerCase()}-${Date.now()}`,
+        kind: toolName === 'Box' ? 'box' : 'cylinder',
+        position: [offset, 0.75, 0],
+        scale: [1.2, 1.5, 1.2],
+        color: toolName === 'Box' ? '#f27d2f' : '#38bdf8',
+      };
+      setShapes((prev) => [...prev, newItem]);
+      setSelectedId(newItem.id);
+    } else if (toolName === 'Extrude') {
+      const targetId = selectedId || shapes[shapes.length - 1]?.id;
+      if (!targetId) return;
+      setShapes((prev) =>
+        prev.map((s) =>
+          s.id === targetId
+            ? { ...s, scale: [s.scale[0], +(s.scale[1] + 0.75).toFixed(2), s.scale[2]], position: [s.position[0], +((s.scale[1] + 0.75) / 2).toFixed(2), s.position[2]] }
+            : s
+        )
+      );
+    } else if (toolName === 'Boolean') {
+      if (shapes.length < 2) return;
+      const last = shapes[shapes.length - 1];
+      const prev = shapes[shapes.length - 2];
+      const merged: ShapeItem = {
+        id: `bool-${Date.now()}`,
+        kind: prev.kind,
+        position: [
+          (prev.position[0] + last.position[0]) / 2,
+          Math.max(prev.position[1], last.position[1]),
+          (prev.position[2] + last.position[2]) / 2,
+        ],
+        scale: [
+          +(prev.scale[0] + last.scale[0] * 0.5).toFixed(2),
+          Math.max(prev.scale[1], last.scale[1]),
+          +(prev.scale[2] + last.scale[2] * 0.5).toFixed(2),
+        ],
+        color: '#22c55e',
+      };
+      setShapes((list) => [...list.slice(0, -2), merged]);
+      setSelectedId(merged.id);
+    }
+  };
 
   const views = [
     { name: 'ISO', pos: [5, 5, 5] },
@@ -175,6 +231,20 @@ export default function App() {
               <Text position={[0, 0, 105]} color="green" fontSize={4}>Z</Text>
             </>
           )}
+          {shapes.map((shape) => (
+            <mesh
+              key={shape.id}
+              position={shape.position}
+              scale={shape.scale}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedId(shape.id);
+              }}
+            >
+              {shape.kind === 'box' ? <boxGeometry args={[1, 1, 1]} /> : <cylinderGeometry args={[0.5, 0.5, 1, 32]} />}
+              <meshStandardMaterial color={shape.id === selectedId ? '#ffffff' : shape.color} metalness={0.35} roughness={0.4} />
+            </mesh>
+          ))}
           <OrbitControls ref={controlsRef} makeDefault />
         </Canvas>
       </main>
@@ -238,6 +308,8 @@ export default function App() {
             {[ { name: 'Box', icon: Box }, { name: 'Cylinder', icon: Cylinder }, { name: 'Extrude', icon: Plus }, { name: 'Boolean', icon: Layers } ].map((tool) => (
                 <button
                 key={tool.name}
+                type="button"
+                onClick={() => handleModelingTool(tool.name)}
                 className="flex flex-col items-center justify-center gap-2 p-3 bg-[#202124] rounded-lg text-xs hover:bg-[#333] transition"
                 >
                 <tool.icon size={20} />
