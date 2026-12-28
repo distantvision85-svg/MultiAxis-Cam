@@ -1,4 +1,4 @@
-const CACHE_NAME = 'multiaxis-cam-v1.0.0';
+const CACHE_NAME = 'multiaxis-cam-v0.0.3';
 const CORE_ASSETS = [
   './',
   './index.html',
